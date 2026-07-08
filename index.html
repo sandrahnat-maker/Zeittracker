@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zeitkonto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FAF6EF;
+    --ink:#2B2A28;
+    --ink-soft:#6b6862;
+    --job:#2C4A52;
+    --job-soft:#DCE7E6;
+    --freizeit:#B8823F;
+    --freizeit-soft:#F1E4CB;
+    --line:#E4DCCB;
+    --card:#FFFFFF;
+    --danger:#B15E4A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    padding-bottom:60px;
+  }
+  header{
+    padding:28px 20px 18px;
+    max-width:720px;
+    margin:0 auto;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:28px;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+  .week-nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    max-width:720px;
+    margin:14px auto 0;
+    padding:0 20px;
+  }
+  .week-nav button{
+    background:none;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:6px 14px;
+    font-family:'Work Sans',sans-serif;
+    font-size:13px;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .week-nav button:hover{background:var(--card);}
+  .week-nav button:disabled{opacity:0.35;cursor:default;}
+  .week-nav button:disabled:hover{background:none;}
+  .week-label{
+    font-size:14px;
+    font-weight:500;
+    color:var(--ink-soft);
+  }
+  .view-toggle{
+    max-width:720px;
+    margin:20px auto 0;
+    padding:0 20px;
+    display:flex;
+    gap:8px;
+  }
+  .mode-btn{
+    border:1px solid var(--line);
+    background:var(--card);
+    border-radius:20px;
+    padding:6px 16px;
+    font-family:'Work Sans',sans-serif;
+    font-size:13px;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .mode-btn.active{
+    background:var(--ink);
+    color:#fff;
+    border-color:var(--ink);
+  }
+  .summary{
+    max-width:720px;
+    margin:16px auto 0;
+    padding:0 20px;
+    display:flex;
+    gap:12px;
+  }
+  .sum-card{
+    flex:1;
+    background:var(--card);
+    border-radius:14px;
+    padding:14px 16px;
+    border:1px solid var(--line);
+  }
+  .sum-card .cat{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    font-weight:600;
+  }
+  .sum-card.job .cat{color:var(--job);}
+  .sum-card.freizeit .cat{color:var(--freizeit);}
+  .sum-card .val{
+    font-family:'Fraunces', serif;
+    font-size:22px;
+    margin-top:4px;
+  }
+  .sum-card .rest{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  main{
+    max-width:720px;
+    margin:24px auto;
+    padding:0 20px;
+  }
+  .category{
+    margin-bottom:28px;
+  }
+  .category-title{
+    font-family:'Fraunces', serif;
+    font-size:19px;
+    font-weight:600;
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .dot{
+    width:9px;height:9px;border-radius:50%;
+  }
+  .job .dot{background:var(--job);}
+  .freizeit .dot{background:var(--freizeit);}
+  .item{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:10px;
+  }
+  .item-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+  .item-name{
+    font-weight:500;
+    font-size:15px;
+  }
+  .item-times{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .bar-track{
+    height:7px;
+    background:var(--job-soft);
+    border-radius:6px;
+    margin-top:10px;
+    overflow:hidden;
+  }
+  .freizeit .bar-track{background:var(--freizeit-soft);}
+  .bar-fill{
+    height:100%;
+    border-radius:6px;
+    transition:width .3s ease;
+  }
+  .job .bar-fill{background:var(--job);}
+  .freizeit .bar-fill{background:var(--freizeit);}
+  .bar-fill.over{background:var(--danger);}
+  .controls{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:10px;
+    gap:8px;
+  }
+  .quick-add{
+    display:flex;
+    gap:6px;
+  }
+  .quick-add button{
+    border:1px solid var(--line);
+    background:var(--cream);
+    border-radius:8px;
+    padding:4px 9px;
+    font-size:12.5px;
+    cursor:pointer;
+    color:var(--ink);
+  }
+  .quick-add button:hover{background:var(--line);}
+  .timer-btn{
+    border:none;
+    border-radius:20px;
+    padding:6px 16px;
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    color:#fff;
+  }
+  .job .timer-btn{background:var(--job);}
+  .freizeit .timer-btn{background:var(--freizeit);}
+  .timer-btn.running{background:var(--danger);}
+  .children{
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px dashed var(--line);
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .child-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:13.5px;
+  }
+  .child-name{color:var(--ink-soft);}
+  .child-actions{display:flex;align-items:center;gap:8px;}
+  .child-mins{font-size:12.5px;color:var(--ink-soft);min-width:38px;text-align:right;}
+  footer{
+    max-width:720px;
+    margin:0 auto;
+    padding:0 20px;
+    color:var(--ink-soft);
+    font-size:12px;
+    text-align:center;
+  }
+  .backup-row{
+    margin-top:14px;
+    display:flex;
+    gap:10px;
+    justify-content:center;
+  }
+  .backup-row button{
+    border:1px solid var(--line);
+    background:var(--card);
+    border-radius:16px;
+    padding:6px 14px;
+    font-family:'Work Sans',sans-serif;
+    font-size:12.5px;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .backup-row button:hover{background:var(--line);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Zeitkonto</h1>
+  <div class="sub">Job &amp; Freizeit im Gleichgewicht — dein Wochenbudget, sanft im Blick.</div>
+</header>
+
+<div class="view-toggle">
+  <button id="modeWeek" class="mode-btn active">Woche</button>
+  <button id="modeDay" class="mode-btn">Tag</button>
+</div>
+
+<div class="week-nav">
+  <button id="prevWeek">← zurück</button>
+  <div class="week-label" id="weekLabel"></div>
+  <button id="nextWeek">weiter →</button>
+</div>
+
+<div class="summary">
+  <div class="sum-card freizeit">
+    <div class="cat">Freizeit</div>
+    <div class="val" id="freizeitSumVal">–</div>
+    <div class="rest" id="freizeitSumRest">–</div>
+  </div>
+  <div class="sum-card job">
+    <div class="cat">Job</div>
+    <div class="val" id="jobSumVal">–</div>
+    <div class="rest" id="jobSumRest">–</div>
+  </div>
+</div>
+
+<main id="main"></main>
+
+<footer>
+  <div>Zeiten werden lokal für dich gespeichert. Budgets sind Orientierung, kein Urteil.</div>
+  <div class="backup-row">
+    <button id="backupSave">⬇ Als Datei sichern</button>
+    <button id="backupLoad">⬆ Datei laden</button>
+    <input type="file" id="backupFile" accept="application/json" style="display:none;">
+  </div>
+</footer>
+
+<script>
+const CATEGORIES = [
+  { id:'freizeit', label:'Freizeit', items:[
+    { id:'essen', name:'Essen', daily:2 },
+    { id:'koerperpflege', name:'Körperpflege', daily:1 },
+    { id:'sport', name:'Bewegung', daily:0.5 },
+    { id:'meditation', name:'Meditation', daily:0.5 },
+    { id:'tiere', name:'Tiere', daily:3 },
+    { id:'wohnung', name:'Wohnung', daily:1 },
+    { id:'kunst', name:'Kunst und Gestalten', daily:0.5 }
+  ]},
+  { id:'job', label:'Job', dailyCap:8, items:[
+    { id:'vorbereiten', name:'Unterricht vorbereiten', daily:2 },
+    { id:'nachbereiten', name:'Unterricht nachbereiten', daily:1 },
+    { id:'unterricht', name:'Unterricht', daily:4 },
+    { id:'wegzeiten', name:'Wegzeiten', daily:1 },
+    { id:'weiterbildung', name:'Weiterbildung', daily:1 },
+    { id:'admin', name:'Admin & Gestaltung', daily:1, children:[
+      { id:'buchhaltung', name:'Buchhaltung' },
+      { id:'neuekurse', name:'Neue Kurse' }
+    ]}
+  ]}
+];
+
+let entries = [];       // {id, cat, item, sub, minutes, week, day}
+let activeTimer = null; // {cat, item, sub, startedAt}
+let weekOffset = 0;
+let dayOffset = 0;
+let viewMode = 'week';  // 'week' | 'day'
+
+function dateKey(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function currentDayDate(){
+  const d = new Date();
+  d.setDate(d.getDate() + dayOffset);
+  return d;
+}
+function dayLabelText(){
+  const d = currentDayDate();
+  const label = d.toLocaleDateString('de-AT',{weekday:'long', day:'2-digit', month:'2-digit'});
+  return label + (dayOffset===0 ? ' (heute)' : '');
+}
+
+function isoWeekKey(d){
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = (date.getUTCDay() + 6) % 7;
+  date.setUTCDate(date.getUTCDate() - dayNum + 3);
+  const firstThursday = new Date(Date.UTC(date.getUTCFullYear(),0,4));
+  const week = 1 + Math.round(((date - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay()+6)%7)) / 7);
+  return date.getUTCFullYear() + '-W' + String(week).padStart(2,'0');
+}
+function currentWeekDate(){
+  const d = new Date();
+  d.setDate(d.getDate() + weekOffset*7);
+  return d;
+}
+function weekLabelText(){
+  const d = currentWeekDate();
+  const monday = new Date(d);
+  const dow = (d.getDay()+6)%7;
+  monday.setDate(d.getDate()-dow);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate()+6);
+  const fmt = x => x.toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit'});
+  const tag = weekOffset===0 ? ' (aktuell)' : '';
+  return fmt(monday)+' – '+fmt(sunday)+tag;
+}
+function fmtHM(mins){
+  mins = Math.round(mins);
+  const h = Math.floor(mins/60), m = mins%60;
+  if(h===0) return m+' min';
+  if(m===0) return h+' Std';
+  return h+' Std '+m+' min';
+}
+
+async function loadEntries(){
+  try{
+    const res = await window.storage.get('zeitkonto-entries', false);
+    entries = res ? JSON.parse(res.value) : [];
+  }catch(e){ entries = []; }
+}
+let entriesSaveState = { saving:false, dirty:false };
+async function saveEntries(){
+  if(entriesSaveState.saving){ entriesSaveState.dirty = true; return; }
+  entriesSaveState.saving = true;
+  entriesSaveState.dirty = false;
+  await doSaveEntries(0);
+  entriesSaveState.saving = false;
+  if(entriesSaveState.dirty){ saveEntries(); }
+}
+async function doSaveEntries(attempt){
+  try{
+    await window.storage.set('zeitkonto-entries', JSON.stringify(entries), false);
+    hideSaveWarning();
+  }catch(e){
+    if(attempt < 2){
+      await new Promise(r=>setTimeout(r, 800));
+      await doSaveEntries(attempt+1);
+    } else {
+      showSaveWarning();
+    }
+  }
+}
+async function loadActiveTimer(){
+  try{
+    const res = await window.storage.get('zeitkonto-timer', false);
+    activeTimer = res ? JSON.parse(res.value) : null;
+  }catch(e){ activeTimer = null; }
+}
+let timerSaveState = { saving:false, dirty:false };
+async function saveActiveTimer(){
+  if(timerSaveState.saving){ timerSaveState.dirty = true; return; }
+  timerSaveState.saving = true;
+  timerSaveState.dirty = false;
+  await doSaveActiveTimer(0);
+  timerSaveState.saving = false;
+  if(timerSaveState.dirty){ saveActiveTimer(); }
+}
+async function doSaveActiveTimer(attempt){
+  try{
+    if(activeTimer) await window.storage.set('zeitkonto-timer', JSON.stringify(activeTimer), false);
+    else await window.storage.delete('zeitkonto-timer', false);
+    hideSaveWarning();
+  }catch(e){
+    if(attempt < 2){
+      await new Promise(r=>setTimeout(r, 800));
+      await doSaveActiveTimer(attempt+1);
+    }
+  }
+}
+
+let saveWarningEl = null;
+function showSaveWarning(){
+  if(!saveWarningEl){
+    saveWarningEl = document.createElement('div');
+    saveWarningEl.style.cssText = 'max-width:720px;margin:0 auto 12px;padding:8px 20px;';
+    saveWarningEl.innerHTML = '<div style="background:#F1E4CB;border:1px solid #E4DCCB;border-radius:10px;padding:8px 14px;font-size:12.5px;color:#6b6862;">Speichern gerade nicht möglich – deine Eintragungen bleiben in dieser Sitzung sichtbar, werden aber eventuell nicht dauerhaft übernommen.</div>';
+    document.querySelector('.week-nav').insertAdjacentElement('afterend', saveWarningEl);
+  }
+}
+function hideSaveWarning(){
+  if(saveWarningEl){ saveWarningEl.remove(); saveWarningEl = null; }
+}
+
+function currentFilter(){
+  return viewMode==='week'
+    ? { field:'week', value: isoWeekKey(currentWeekDate()) }
+    : { field:'day', value: dateKey(currentDayDate()) };
+}
+function minutesFor(cat, item, sub, filter){
+  return entries
+    .filter(e => e.cat===cat && e.item===item && (sub===undefined || e.sub===sub) && e[filter.field]===filter.value)
+    .reduce((s,e)=>s+e.minutes,0);
+}
+function itemTotalMinutes(cat, item, filter){
+  return entries.filter(e=>e.cat===cat && e.item===item && e[filter.field]===filter.value).reduce((s,e)=>s+e.minutes,0);
+}
+
+function referenceDate(){
+  return viewMode==='day' ? currentDayDate() : currentWeekDate();
+}
+function addMinutes(cat, item, sub, minutes){
+  const ref = referenceDate();
+  entries.push({id:Date.now()+'-'+Math.random().toString(36).slice(2), cat, item, sub: sub||null, minutes, week: isoWeekKey(ref), day: dateKey(ref)});
+  saveEntries();
+  render();
+}
+
+function startTimer(cat, item, sub){
+  activeTimer = { cat, item, sub: sub||null, startedAt: Date.now() };
+  saveActiveTimer();
+  render();
+}
+function stopTimer(){
+  if(!activeTimer) return;
+  const mins = (Date.now() - activeTimer.startedAt) / 60000;
+  if(mins >= 0.2){
+    addMinutes(activeTimer.cat, activeTimer.item, activeTimer.sub, mins);
+  }
+  activeTimer = null;
+  saveActiveTimer();
+  render();
+}
+
+function render(){
+  document.getElementById('weekLabel').textContent = viewMode==='week' ? weekLabelText() : dayLabelText();
+  document.getElementById('nextWeek').disabled = viewMode==='week' ? weekOffset>=0 : dayOffset>=0;
+  const filter = currentFilter();
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+
+  let catTotals = {};
+
+  CATEGORIES.forEach(cat=>{
+    const section = document.createElement('div');
+    section.className = 'category ' + cat.id;
+
+    const title = document.createElement('div');
+    title.className = 'category-title';
+    title.innerHTML = '<span class="dot"></span>' + cat.label;
+    section.appendChild(title);
+
+    let catIst = 0, catSoll = 0;
+
+    cat.items.forEach(item=>{
+      const budget = viewMode==='week' ? item.daily * 7 * 60 : item.daily * 60; // minutes
+      const ist = itemTotalMinutes(cat.id, item.id, filter);
+      catIst += ist;
+      catSoll += budget;
+      const pct = budget>0 ? Math.min(100, (ist/budget)*100) : 0;
+      const over = ist > budget;
+
+      const isRunning = activeTimer && activeTimer.cat===cat.id && activeTimer.item===item.id && !activeTimer.sub;
+
+      const el = document.createElement('div');
+      el.className = 'item';
+      el.innerHTML = `
+        <div class="item-top">
+          <div class="item-name">${item.name}</div>
+          <div class="item-times">${fmtHM(ist)} / ${fmtHM(budget)}</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${over?'over':''}" style="width:${pct}%"></div></div>
+        <div class="controls">
+          <div class="quick-add">
+            <button data-add="15">+15</button>
+            <button data-add="30">+30</button>
+            <button data-add="60">+60</button>
+          </div>
+          <button class="timer-btn ${isRunning?'running':''}" data-timer="1">${isRunning?'⏸ Stop':'▶ Start'}</button>
+        </div>
+        ${item.children ? '<div class="children"></div>' : ''}
+      `;
+
+      el.querySelectorAll('[data-add]').forEach(btn=>{
+        btn.addEventListener('click', ()=> addMinutes(cat.id, item.id, null, parseInt(btn.dataset.add)));
+      });
+      el.querySelector('[data-timer]').addEventListener('click', ()=>{
+        if(isRunning) stopTimer();
+        else {
+          if(activeTimer) stopTimer();
+          startTimer(cat.id, item.id, null);
+        }
+      });
+
+      if(item.children){
+        const childWrap = el.querySelector('.children');
+        item.children.forEach(child=>{
+          const childMins = minutesFor(cat.id, item.id, child.id, filter);
+          const childRunning = activeTimer && activeTimer.cat===cat.id && activeTimer.item===item.id && activeTimer.sub===child.id;
+          const row = document.createElement('div');
+          row.className = 'child-row';
+          row.innerHTML = `
+            <div class="child-name">${child.name}</div>
+            <div class="child-actions">
+              <div class="child-mins">${fmtHM(childMins)}</div>
+              <div class="quick-add">
+                <button data-cadd="15">+15</button>
+                <button data-cadd="30">+30</button>
+              </div>
+              <button class="timer-btn ${childRunning?'running':''}" data-ctimer="1" style="padding:4px 10px;font-size:12px;">${childRunning?'⏸':'▶'}</button>
+            </div>
+          `;
+          row.querySelectorAll('[data-cadd]').forEach(btn=>{
+            btn.addEventListener('click', ()=> addMinutes(cat.id, item.id, child.id, parseInt(btn.dataset.cadd)));
+          });
+          row.querySelector('[data-ctimer]').addEventListener('click', ()=>{
+            if(childRunning) stopTimer();
+            else {
+              if(activeTimer) stopTimer();
+              startTimer(cat.id, item.id, child.id);
+            }
+          });
+          childWrap.appendChild(row);
+        });
+      }
+
+      section.appendChild(el);
+    });
+
+    catTotals[cat.id] = {
+      ist: catIst,
+      soll: (viewMode==='day' && cat.dailyCap!=null) ? cat.dailyCap*60 : catSoll
+    };
+    main.appendChild(section);
+  });
+
+  const jobT = catTotals['job'], freizeitT = catTotals['freizeit'];
+  document.getElementById('jobSumVal').textContent = fmtHM(jobT.ist);
+  document.getElementById('jobSumRest').textContent = (jobT.soll-jobT.ist>=0? 'noch ' : 'über um ') + fmtHM(Math.abs(jobT.soll-jobT.ist)) + ' von ' + fmtHM(jobT.soll);
+  document.getElementById('freizeitSumVal').textContent = fmtHM(freizeitT.ist);
+  document.getElementById('freizeitSumRest').textContent = (freizeitT.soll-freizeitT.ist>=0? 'noch ' : 'über um ') + fmtHM(Math.abs(freizeitT.soll-freizeitT.ist)) + ' von ' + fmtHM(freizeitT.soll);
+}
+
+document.getElementById('prevWeek').addEventListener('click', ()=>{
+  if(viewMode==='week') weekOffset--; else dayOffset--;
+  render();
+});
+document.getElementById('nextWeek').addEventListener('click', ()=>{
+  if(viewMode==='week') weekOffset = Math.min(0, weekOffset+1);
+  else dayOffset = Math.min(0, dayOffset+1);
+  render();
+});
+document.getElementById('modeWeek').addEventListener('click', ()=>{
+  viewMode = 'week';
+  document.getElementById('modeWeek').classList.add('active');
+  document.getElementById('modeDay').classList.remove('active');
+  render();
+});
+document.getElementById('modeDay').addEventListener('click', ()=>{
+  viewMode = 'day';
+  document.getElementById('modeDay').classList.add('active');
+  document.getElementById('modeWeek').classList.remove('active');
+  render();
+});
+
+function tick(){
+  // re-render only the running item's minutes display, cheap full render is fine here
+  if(activeTimer) render();
+}
+
+document.getElementById('backupSave').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify({entries}, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = 'zeitkonto-sicherung-'+stamp+'.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+document.getElementById('backupLoad').addEventListener('click', ()=>{
+  document.getElementById('backupFile').click();
+});
+document.getElementById('backupFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(Array.isArray(data.entries)){
+        const ok = confirm('Gesicherte Datei laden? Das ersetzt deine aktuellen Einträge in dieser Ansicht.');
+        if(ok){
+          entries = data.entries;
+          saveEntries();
+          render();
+        }
+      } else {
+        alert('Diese Datei sieht nicht wie eine Zeitkonto-Sicherung aus.');
+      }
+    }catch(err){
+      alert('Datei konnte nicht gelesen werden.');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+(async function init(){
+  await loadEntries();
+  await loadActiveTimer();
+  render();
+  setInterval(()=>{ if(activeTimer) render(); }, 30000);
+})();
+</script>
+</body>
+</html>
